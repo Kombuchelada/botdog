@@ -51,6 +51,7 @@ Anthropic API for story curation. Discord OAuth for game player identity.
 | `glizzy.js` | GlizzyClicker game logic. Static `BUILDINGS`, `UPGRADES`, `ALL_BONUSES`. `computeBonuses(userId)` derives active modifiers from real hot dog stats. `validateAndClampSave` is server-authoritative anti-cheat (and anti-regression — see `save_seq` below). `loadGameForUser` credits offline production itself. `GOLDEN_BONUSES` + `claimGoldenGlizzy(userId)` is the golden-glizzy reward roll (server-authoritative; timed buffs live in `state.golden_effects`, weights sum to 1000 and each mega is weight 10 = 1/100). |
 | `game.js` | GlizzyClicker UI. Self-contained game page with PixelLab pixel art (hero mascot, golden glizzy, building icons, emoji icon set — `assets/clicker/` via `manifest.json`, served at `/game/art/*`; the hand-drawn SVGs and raw emoji remain as per-surface fallbacks), vanilla JS game loop, save-every-5s + `sendBeacon` on hide/unload, ×1/×10/×100 buy quantity. Golden glizzy spawns client-side and claims via `POST /api/game/golden`. Public leaderboard at `/game/leaderboard`, plus an in-page peek modal (🏆 button / `L` key) fed by `/api/game/leaderboard`. Also hosts **the Oracle** — a Konami-code-gated purchase optimizer (`docs/oracle.md`). |
 | `scripts/clicker-import-art.mjs` | Imports GlizzyClicker's pixel art from a staging dir into `assets/clicker/` + `manifest.json`. Gates: exact size per kind (hero/golden 120×90, buildings 40×40, emoji 32×32 — never resamples), transparent corners, content ≥20% of canvas. Owns `EMOJI_NAMES`, the emoji-character → icon-name table. Recipe: `docs/clicker-art.md`. |
+| `scripts/install.sh` | The safe install: `npm ci` without `postinstall`'s Discord `register`, native modules built and load-tested, the pre-push hook enabled. CI runs it too. See Running locally. |
 | `scripts/glizzy-pacing.mjs` | How long the upgrade catalog lasts a given player. Replays a saved state forward under four bots (observed → worst allowed) and prints upgrades owned per New Year. Run against a fresh backup before retuning prices. Math in `scripts/lib/glizzy-pacing.mjs` (`goldenK` Monte Carlo + `simulate`); write-up in `docs/glizzy-pacing.md`. |
 | `scripts/autoplayer.mjs` + `scripts/autoplayer/` | The **Autoplayer** — a personal program that plays GlizzyClicker through the real page in headless Playwright Chromium: 25 clicks/s, every golden glizzy, buys by the Oracle's ranking extended to price click upgrades at 25/s. Live TUI (`tui.mjs`) and a rolling gzipped log (`logfile.mjs`). Reads `game.js`'s read-only `window.__glizzy` hook, so don't remove or rename it. Ranking in `rank.js` (`test/autoplayer-rank.test.js`). See `docs/autoplayer.md`. |
 | `scripts/lib/pixel-art.mjs` | Image ops for art importers: flood-fill de-background, chroma key, alpha bounding box. |
@@ -420,12 +421,10 @@ of the production database the owner downloaded for testing. There's also a
 ### Installing without registering
 
 `npm install` / `npm ci` run `postinstall` → `npm run register`, which pushes
-the slash command list to Discord. `scripts/install.sh` is the safe install,
-for every fresh checkout or worktree and for CI: `npm ci --ignore-scripts`,
-then `npm rebuild better-sqlite3 sharp` (named packages' scripts only, never
-the root's — `--ignore-scripts` alone leaves better-sqlite3 without its native
-binding), then `npm run prepare`, then it loads all three native modules
-(better-sqlite3, sharp, @napi-rs/canvas). Never run `npm run register` unless
+the slash command list to Discord. Install every fresh checkout or worktree
+with `scripts/install.sh` instead (CI does too); its header says how it skips
+`register` and still builds the native modules. `--ignore-scripts` alone
+leaves better-sqlite3 without its binding. Never run `npm run register` unless
 you mean to change the live bot's commands.
 
 ### Checks
@@ -512,8 +511,10 @@ you mean to change the live bot's commands.
   `#ff6b35` (orange), Inter font.
 
 If anything here drifts from the actual code, the code is the source of truth
-and this doc should be updated. Last meaningful update: the
-Autoplayer — `scripts/autoplayer.mjs`, the `window.__glizzy` hook in `game.js`,
+and this doc should be updated. Last meaningful update: the check
+gate — `npm run check` (ESLint, `eslint.config.mjs`, then the tests), the
+`.githooks/pre-push` hook, `.github/workflows/ci.yml`, `scripts/install.sh`;
+before that, the Autoplayer — `scripts/autoplayer.mjs`, the `window.__glizzy` hook in `game.js`,
 `docs/autoplayer.md`; before that, GlizzyClicker
 got its second hundred upgrades — `BEYOND_UPGRADES` in `glizzy.js`,
 priced by `scripts/glizzy-pacing.mjs` (a simulator calibrated against the top
