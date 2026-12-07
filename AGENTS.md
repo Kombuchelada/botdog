@@ -22,7 +22,8 @@ Install and boot as `docs/runbook.md` › Running locally says.
 
 Railway deploys `main` on every push, so a push to `main` is the deploy. Push `main` only when
 the maintainer asks; commit, and push other branches, any time. `docs/runbook.md` › Deployment
-(Railway) has the settings, and ADR-0010 why `railway.json` launches `node app.js` directly.
+(Railway) has the settings, and ADR-0010 why `.railway/railway.ts` launches `node app.js` directly.
+Agents may run `railway config plan`; only the maintainer runs `railway config apply`.
 
 ## Production belongs to the maintainer
 

@@ -13,7 +13,7 @@ one before changing what it covers.
 | [0007](0007-the-finale-runs-once.md) | The finale runs once, and each step remembers that it ran |
 | [0008](0008-a-day-is-worth-what-it-nets.md) | A day is worth what it nets |
 | [0009](0009-the-bot-is-http-only.md) | The Discord bot is HTTP-only |
-| [0010](0010-deploys-launch-node-directly.md) | Deploys launch `node app.js` directly, with a 30-second drain |
+| [0010](0010-deploys-launch-node-directly.md) | Deploys launch `node app.js` directly, with a 30-second drain (now in `.railway/railway.ts`) |
 | [0011](0011-backups-are-private-objects.md) | Backups are private objects in a public-by-default bucket |
 | [0012](0012-saves-are-clamped-both-ways.md) | GlizzyClicker saves are clamped from above and below, and stale ones are dropped |
 | [0013](0013-offline-production-is-credited-server-side.md) | Offline production is credited by the server on load, with no cap |

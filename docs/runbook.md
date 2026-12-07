@@ -52,10 +52,14 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
   branches deploy nothing.
 - **Every deploy re-registers the slash commands** from `commands.js`, through
   `postinstall` (AGENTS.md › Production belongs to the maintainer).
-- **`railway.json` launches `node app.js` directly, never `npm start`, and
-  drains for 30 s.** The 20 s force-exit failsafe in `app.js` stays below the
-  drain. Why, and how to check it locally:
-  [ADR-0010](adr/0010-deploys-launch-node-directly.md).
+- **`.railway/railway.ts` launches `node app.js` directly, never `npm start`,
+  and drains for 30 s.** The 20 s force-exit failsafe in `app.js` stays below
+  the drain. Why, and how to check it locally:
+  [ADR-0010](adr/0010-deploys-launch-node-directly.md). Railway doesn't read
+  the file on deploy: `railway config plan` previews it against production
+  (read-only, after `railway link`), and the maintainer applies it with
+  `railway config apply`. Until that first apply, `railway.json` carries the
+  same two settings, and Railway reads it until 2027-01-01.
 - **Node 22.** `NIXPACKS_NODE_VERSION=22` on Railway and `engines.node` in
   `package.json`; the `better-sqlite3` pin that goes with it is in AGENTS.md ›
   Gotchas.
