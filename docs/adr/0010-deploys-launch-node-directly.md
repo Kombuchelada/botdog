@@ -63,10 +63,10 @@ PID 1 and a 0 s drain, mid-finale.
   service, its domains and its volume, never a secret. After the first apply
   the partial owns the service and the volume, so removing either from the
   file deletes it on the next apply.
+- Applied 2026-12-07; `railway.json` deleted the same day, so the service's
+  stored settings are the only source.
 
 ### Alternatives rejected
 
 - **Set the two values in the dashboard by hand.** It works, but nothing in
   the repo would then say they're set, or why.
-- Applied 2026-12-07; `railway.json` deleted the same day, so the service's
-  stored settings are the only source.
