@@ -2,7 +2,7 @@
 
 Status: **built 2026-07-30** (`numbers.js`, route `/numbers`, nav "By the
 Numbers"). Design was resolved in a grilling session the same day; glossary
-terms live in `CONTEXT.md` (Average Glizzy, Pace, Projected Year-End Total,
+terms live in `GLOSSARY.md` (Average Glizzy, Pace, Projected Year-End Total,
 Milestone Ladder, Chestnut). As-built deltas from the plan are listed at the
 bottom.
 
@@ -24,7 +24,7 @@ Projected year-end ≈ 3,640 (range 3,360 – 4,280).
 - **Projection**: headline = Net Total + Pace × days remaining (Pacific).
   Range: low = trailing-14 pace, high = YTD average pace. All day math goes
   through `stats.js` Pacific helpers — never UTC dates.
-- **Every stat scales off the Average Glizzy** (see CONTEXT.md): 57 g beef
+- **Every stat scales off the Average Glizzy** (see GLOSSARY.md): 57 g beef
   frank + 43 g white bun, 6 in / 15.24 cm.
 - **Health stats are additive and collective-only.** Stated assumption: every
   glizzy was eaten on top of an otherwise unchanged diet. No per-user health
@@ -145,7 +145,7 @@ build** (USDA values via the FDC API).
   (GSAP still drives the count-up; no scroll pinning on phones).
 - Count-ups: `gsap.to` with `snap` on `textContent`, `fmtCompact`-style
   formatting for big numbers.
-- Sticky nav stays opaque (no backdrop-blur — see CLAUDE.md); pinned
+- Sticky nav stays opaque (no backdrop-blur — see AGENTS.md); pinned
   sections must account for the 57 px header (`top-14` convention).
 
 ## As built (2026-07-30) — deltas from the plan

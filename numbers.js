@@ -1,7 +1,7 @@
 // "Hot Dogs by the Numbers" — magazine-scroll stats page at /numbers.
 //
 // Every stat here is derived from two things: the hotdog_events table and the
-// Average Glizzy (see CONTEXT.md) — one 57 g beef frank + one 43 g white bun.
+// Average Glizzy (see GLOSSARY.md) — one 57 g beef frank + one 43 g white bun.
 // All constants live in CONSTANTS with a citation; nothing numeric is inlined
 // in a formula or the markup. Health stats are collective-only by design:
 // per-participant rates are computed here and only aggregates leave the
@@ -252,7 +252,7 @@ export function computeNumbers() {
     series.dailyNet.push(net);
   }
 
-  // --- pace & projection (see CONTEXT.md: Pace, Projected Year-End Total) ---
+  // --- pace & projection (see GLOSSARY.md: Pace, Projected Year-End Total) ---
   const pace28 = netSince(events, now, 28) / 28;
   const pace14 = netSince(events, now, 14) / 14;
   const paceYtd = netTotal / daysElapsed;
