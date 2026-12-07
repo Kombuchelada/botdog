@@ -52,10 +52,11 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
   branches deploy nothing.
 - **Every deploy re-registers the slash commands** from `commands.js`, through
   `postinstall` (AGENTS.md › Production belongs to the maintainer).
-- **`railway.json` launches `node app.js` directly, never `npm start`, and
-  drains for 30 s.** The 20 s force-exit failsafe in `app.js` stays below the
-  drain. Why, and how to check it locally:
-  [ADR-0010](adr/0010-deploys-launch-node-directly.md).
+- **`.railway/railway.ts` launches `node app.js` directly, never `npm start`,
+  and drains for 30 s.** The 20 s force-exit failsafe in `app.js` stays below
+  the drain. Why, and how to check it locally:
+  [ADR-0010](adr/0010-deploys-launch-node-directly.md). Changing it:
+  › Railway settings.
 - **Node 22.** `NIXPACKS_NODE_VERSION=22` on Railway and `engines.node` in
   `package.json`; the `better-sqlite3` pin that goes with it is in AGENTS.md ›
   Gotchas.
@@ -64,6 +65,21 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
   `NPM_CONFIG_PRODUCTION` only silence npm's deprecation warning in the build.
 - **Hosting.** Railway Hobby plan: SQLite on a Railway volume, which attaches
   to one service only. Object storage is DO Spaces (`sfo3`) with its CDN.
+
+## Railway settings
+
+`.railway/railway.ts` declares the service's settings. Railway doesn't read it
+on deploy; an apply stores them on the service. Until the first apply,
+`railway.json` carries the start command and drain instead, and Railway reads
+it until 2027-01-01.
+
+- **Preview** (anyone, read-only): `railway link` to the project, then
+  `railway config plan`. Needs `node_modules` (`scripts/install.sh`).
+- **Apply** (the maintainer): first `railway config plan`, and go on only if
+  its header says `variables: unmanaged` and it shows no destroy and no volume
+  or domain change. Then `railway config apply`, and expect a redeploy.
+- **Growing the volume** in the dashboard: raise `sizeMB` in the file to
+  match before the next apply, or the plan asks to shrink it.
 
 ## Discord Developer Portal (one-time)
 

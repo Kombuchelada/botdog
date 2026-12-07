@@ -225,7 +225,8 @@ additions check `PRAGMA table_info` first, so they're idempotent.
 | `assets/clicker/` | GlizzyClicker's pixel art and `manifest.json`. |
 | `test/` | `npm test` (inside `npm run check`): Node's built-in `node:test` over pure functions and a scratch `DB_PATH`. |
 | `examples/` | The discord-example-app files this repo started from; the app doesn't load them. |
-| `railway.json` | Railway deploy config: `startCommand` and `drainingSeconds` (`docs/runbook.md` › Deployment (Railway)). |
+| `.railway/railway.ts` | The Railway service as code (`railway/iac`): start command, drain, domains, volume (`docs/runbook.md` › Railway settings). |
+| `railway.json` | The start command and drain as Config as Code, until `.railway/railway.ts` is applied (`docs/runbook.md` › Railway settings). |
 | `GLOSSARY.md` | The domain vocabulary. |
 | `docs/` | Topic docs, `runbook.md`, `adr/` (decision records) and `agents/` (issue tracker, triage labels and domain docs for agents). |
 

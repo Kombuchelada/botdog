@@ -45,3 +45,26 @@ so node gets the signal whether or not npm forwards it.
   raising the drain brings the crash alerts back.
 - To verify locally, SIGTERM the top-level PID only (`kill -TERM <pid>`), not
   the process group.
+
+## Addendum, 2026-12-07: the settings move to `.railway/railway.ts`
+
+Railway deprecated Config as Code and stops reading `railway.json` on
+2027-01-01, hours before the season ends and the finale runs (ADR-0007). A
+deploy after that would go back to the builder's default start command at
+PID 1 and a 0 s drain, mid-finale.
+
+- `.railway/railway.ts` (Infrastructure as Code) declares the same
+  `startCommand` and `drainingSeconds`. Where this record says `railway.json`,
+  read that file.
+- Railway doesn't read it at deploy time. `railway config apply` stores the
+  settings on the service, where they hold whatever the repo contains, so
+  `railway.json` can go once they're applied (#43).
+- It is a named partial with variables unmanaged: an apply touches only the
+  service, its domains and its volume, never a secret. After the first apply
+  the partial owns the service and the volume, so removing either from the
+  file deletes it on the next apply.
+
+### Alternatives rejected
+
+- **Set the two values in the dashboard by hand.** It works, but nothing in
+  the repo would then say they're set, or why.
