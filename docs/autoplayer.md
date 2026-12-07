@@ -1,7 +1,7 @@
 # The Autoplayer
 
 A personal program that plays GlizzyClicker for you through the real game page
-(see **Autoplayer** in `CONTEXT.md`). It clicks the glizzy at the server's limit,
+(see **Autoplayer** in `GLOSSARY.md`). It clicks the glizzy at the server's limit,
 claims every golden glizzy, and buys the best purchase as soon as it can afford
 it. It isn't served by the site; it runs on your machine against
 `yearoftheglizzy.com`.
@@ -9,7 +9,7 @@ it. It isn't served by the site; it runs on your machine against
 ## Setup
 
 ```bash
-npm install --ignore-scripts
+scripts/install.sh
 npx playwright install chromium          # Linux Mint: also `sudo npx playwright install-deps chromium`
 node scripts/autoplayer.mjs login        # a Chromium window opens; log in with Discord once
 ```
@@ -70,7 +70,7 @@ profile, and two Autoplayers on one account fight over `save_seq`.
 
 ```bash
 # on the box, in a checkout of this repo
-npm install --ignore-scripts && npx playwright install chromium
+scripts/install.sh && npx playwright install chromium
 
 # on the machine you logged in on
 node scripts/autoplayer.mjs export-session | ssh box 'cd botdog && node scripts/autoplayer.mjs import-session'

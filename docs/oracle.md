@@ -90,7 +90,7 @@ get wrong, and simulate-and-diff gets right for free.
   because it has to read against both the orange "affordable" border and the
   emerald "owned" one, and against the plasma palette constraint.
 
-Both lists follow the existing patch-in-place rule (see CLAUDE.md) — the panel
+Both lists follow the existing patch-in-place rule (see AGENTS.md) — the panel
 rebuilds only when the ranked ids *or their prices* change, and patches the
 "ready in" countdown in place otherwise. Rebuilding three tap targets every
 second would eat taps on mobile exactly the way the buildings list used to.

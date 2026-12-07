@@ -4,6 +4,8 @@ The SQLite database's durability is the app's own gzipped copies in DO Spaces
 (`backup.js`), taken every 30 minutes. Railway's volume backups and
 point-in-time recovery were evaluated and turned down.
 
+## Context
+
 The reason is not preference. On 2026-08-10 the Railway volume hung at the OS
 level: node PID 1 and *every* process that touched `/database` went into
 uninterruptible `D` state — load average 1702 at 0% CPU — and survived
@@ -25,10 +27,21 @@ is that `volumeInstanceBackupCreate` and `volumeInstanceBackupScheduleUpdate`
 return `Not Authorized` while the matching read queries succeed. Worth knowing
 before anyone spends an evening on it again.
 
-So durability rests entirely on `backup.js`, which is what makes its cadence and
-its retention load-bearing rather than housekeeping.
+## Decision
 
-## Considered Options
+- Durability rests entirely on `backup.js`, which is what makes its cadence and
+  its retention load-bearing rather than housekeeping (`7bd374f`).
+- A hot-safe snapshot every 30 minutes, gzipped and uploaded to Spaces as
+  `backups/db-{ISO}.db.gz` plus `backups/latest.db.gz`.
+- Retention keeps everything for 7 days, then the first snapshot of each UTC
+  day forever. Bounded steady state (~205 MiB) with a daily trail that never
+  thins to nothing.
+- The retention decision is a pure function of the listing and a clock
+  (`selectExpired`), so it can be dry-run against production and tested without
+  touching S3 (`test/backup-retention.test.js`). It deletes on positive
+  evidence only.
+
+## Alternatives rejected
 
 - **Railway volume backups + PITR** — incremental, copy-on-write, and restoring
   is a click that mounts a new volume and keeps the old one, which is exactly
@@ -44,11 +57,6 @@ its retention load-bearing rather than housekeeping.
   so a plain age cutoff destroys months of history the first time it runs. This
   was caught by dry-running the policy against the live bucket before shipping,
   not by review.
-- **30-minute backups, keep everything for 7 days then the first of each UTC
-  day forever** — chosen. Bounded steady state (~205 MiB) with a daily trail
-  that never thins to nothing. The decision is a pure function of the listing
-  and a clock (`selectExpired`), so it can be dry-run against production and
-  tested without touching S3.
 
 ## Consequences
 
@@ -58,13 +66,17 @@ its retention load-bearing rather than housekeeping.
 - Reading and gzipping are async. Synchronous versions were tolerable once a
   day and are not at 48 times a day, because a blocked event loop stalls every
   request in flight.
-- Restoring means uploading over `/database/data.db` — see the recipe at
-  `/admin/backup`. Blank `DO_SPACES_KEY` first: the backup worker fires 30s
-  after boot and will otherwise overwrite `latest.db.gz` with whatever empty
-  database the app just created.
+- Restoring means replacing `/database/data.db` before the boot backup can
+  overwrite `latest.db.gz`; the recipe is
+  [`docs/runbook.md` › Database backups](../runbook.md#database-backups).
+- `test/backup-retention.test.js` matters more than its size suggests:
+  `backup.js` is the only code in the repo that deletes durable data, and an
+  over-eager policy throws nothing. It shows up the day a snapshot someone
+  needs is gone. The suite calls `selectExpired` and nothing else, with the
+  clock as an argument and no S3, so it can't pass or fail depending on when
+  it runs.
 - Object storage is only as private as each object's ACL, and this bucket's
   uploader defaulted to public-read (it serves attachments and avatars to
   browsers). Backups went through that uploader for months, so the whole
-  database sat at a guessable URL. They're private now (`uploadPrivateObject`),
-  downloaded through `/admin/backup` or the DO console; the older ones were
-  flipped in place, and the CDN's cached copies have to be purged separately.
+  database sat at a guessable URL. They're private now; see
+  [0011](0011-backups-are-private-objects.md).
