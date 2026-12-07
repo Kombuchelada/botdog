@@ -58,8 +58,7 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
   [ADR-0010](adr/0010-deploys-launch-node-directly.md). Changing it:
   › Railway settings.
 - **Node 22.** The service builds with Railpack, which takes Node from
-  `engines.node` in `package.json`. (`NIXPACKS_NODE_VERSION` on the service is
-  a leftover from the Nixpacks builder; Railpack ignores it.) the `better-sqlite3` pin that goes with it is in AGENTS.md ›
+  `engines.node` in `package.json`; the `better-sqlite3` pin that goes with it is in AGENTS.md ›
   Gotchas.
 - **Variables** are set on the one Railway service; `.env.example` lists them
   all with where each comes from.
