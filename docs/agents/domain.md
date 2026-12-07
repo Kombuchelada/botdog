@@ -10,22 +10,6 @@ How the engineering skills should consume this repo's domain documentation when 
 
 This is a single-context repo: one `GLOSSARY.md`, one `docs/adr/`.
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
-
-## File structure
-
-```
-/
-├── GLOSSARY.md
-├── docs/
-│   ├── adr/
-│   │   ├── README.md
-│   │   └── 0004-backups-live-in-object-storage.md
-│   ├── agents/
-│   └── <topic>.md
-└── *.js            ← flat: one module per concern (README › Module map)
-```
-
 ## Use the glossary's vocabulary
 
 When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids (_Avoid_: lines), e.g. "frank" for a Glizzy or "correction" for a Protest.

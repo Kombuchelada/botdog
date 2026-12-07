@@ -2,14 +2,14 @@
 
 The Year of the Glizzy is a season that ends at 2027-01-01 00:00 Pacific
 (`season.js`). Every competition surface freezes there; GlizzyClicker reads the
-lifetime log and keeps paying for dogs eaten in 2027 and beyond.
+lifetime log and keeps paying for glizzies eaten in 2027 and beyond.
 
 ## Context
 
 The project is named after a year, and the year ends. The leaderboards, the
 dashboard, the charts, `/stats` and the digest need a final answer that later
 logging can't move. But GlizzyClicker's bonuses come from real eating (Big
-Eater, streak bonuses), and a game that stopped crediting new dogs on
+Eater, streak bonuses), and a game that stopped crediting new glizzies on
 January 1 would stop being playable the way it was designed.
 
 Before the season existed, nearly everything counted back from "today": current
@@ -26,7 +26,7 @@ In 2027 those would drift into empty weeks and zeroed streaks
   competition is what nearly everything reads. They return only rows logged
   before the end. GlizzyClicker reads the renamed `getLifetime*` statements
   (`f43447d`).
-- There is deliberately no season *start*: dogs logged before 2026 have always
+- There is deliberately no season *start*: glizzies logged before 2026 have always
   counted.
 - Anything that counts back from "today" on a competition surface reads
   `seasonNow()`, which is the real clock until the end and then pins to the

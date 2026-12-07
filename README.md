@@ -118,8 +118,8 @@ totals, and active streaks.
 
 Hot-safe SQLite snapshots every 30 minutes, compressed with gzip and uploaded
 privately to DO Spaces under `backups/db-{ISO}.db.gz` plus an always-current
-`backups/latest.db.gz`. Every snapshot is kept for a week, then one a day
-forever (`docs/adr/0004-backups-live-in-object-storage.md`).
+`backups/latest.db.gz`, then pruned by the retention policy in
+[ADR-0004](./docs/adr/0004-backups-live-in-object-storage.md).
 
 ## Architecture
 
@@ -171,7 +171,7 @@ The server is flat ES modules, one per concern; `app.js` is the entry point.
 
 | Path | Purpose |
 |---|---|
-| `app.js` | Entry point. Wires the routers, starts the background workers, and shuts down gracefully on SIGTERM (with a 20 s force-exit failsafe; `docs/runbook.md` › Deployment). |
+| `app.js` | Entry point. Wires the routers, starts the background workers, and shuts down gracefully on SIGTERM (with a 20 s force-exit failsafe; `docs/runbook.md` › Deployment (Railway)). |
 | `database.js` | The single `better-sqlite3` connection, every `CREATE TABLE IF NOT EXISTS` migration, and every prepared statement. Path is `process.env.DB_PATH \|\| "/database/data.db"`. |
 | `interactions.js` | Discord slash-command dispatcher (`/hotdog`, `/protest`, `/leaderboard*`, `/stats`, `/chart`, `/glizzy`) on `POST /interactions`. |
 | `commands.js` | Slash-command definitions; `npm run register` pushes them to Discord. |
@@ -224,14 +224,14 @@ additions check `PRAGMA table_info` first, so they're idempotent.
 | `assets/clicker/` | GlizzyClicker's pixel art and `manifest.json`. |
 | `test/` | `npm test`: Node's built-in `node:test` over pure functions and a scratch `DB_PATH`. |
 | `examples/` | The discord-example-app files this repo started from; the app doesn't load them. |
-| `railway.json` | Railway deploy config: `startCommand` and `drainingSeconds` (`docs/runbook.md` › Deployment). |
+| `railway.json` | Railway deploy config: `startCommand` and `drainingSeconds` (`docs/runbook.md` › Deployment (Railway)). |
 | `GLOSSARY.md` | The domain vocabulary. |
 | `docs/` | Topic docs, `runbook.md`, `adr/` (decision records) and `agents/` (issue tracker, triage labels and domain docs for agents). |
 
 ## Local development
 
 ```bash
-npm ci --ignore-scripts      # skip postinstall: it pushes slash commands to Discord
+npm ci --ignore-scripts      # why: docs/runbook.md › Running locally
 npm rebuild better-sqlite3 sharp @napi-rs/canvas
 cp .env.example .env         # dummy creds, DB_PATH=./hotdog-data.db
 node app.js                  # http://localhost:3000/
@@ -264,11 +264,9 @@ Agents start at [AGENTS.md](./AGENTS.md). Vocabulary is in
 
 ## Deployment
 
-Auto-deploys from `main` to Railway, so a push to `main` ships. The
-`postinstall` script runs `npm run register`, which re-publishes the slash
-command list to Discord on every deploy. Deploy settings, Discord portal setup
-and the operational recipes (backups, restore, archive reset) are in
-[docs/runbook.md](./docs/runbook.md).
+Auto-deploys from `main` to Railway, so a push to `main` ships. Deploy
+settings, Discord portal setup and the operational recipes (backups, restore,
+archive reset) are in [docs/runbook.md](./docs/runbook.md).
 
 ## Credits
 

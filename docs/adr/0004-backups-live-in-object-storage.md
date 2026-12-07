@@ -66,10 +66,15 @@ before anyone spends an evening on it again.
 - Reading and gzipping are async. Synchronous versions were tolerable once a
   day and are not at 48 times a day, because a blocked event loop stalls every
   request in flight.
-- Restoring means uploading over `/database/data.db` — see the recipe at
-  `/admin/backup`. Blank `DO_SPACES_KEY` first: the backup worker fires 30s
-  after boot and will otherwise overwrite `latest.db.gz` with whatever empty
-  database the app just created.
+- Restoring means replacing `/database/data.db` before the boot backup can
+  overwrite `latest.db.gz`; the recipe is
+  [`docs/runbook.md` › Database backups](../runbook.md#database-backups).
+- `test/backup-retention.test.js` matters more than its size suggests:
+  `backup.js` is the only code in the repo that deletes durable data, and an
+  over-eager policy throws nothing. It shows up the day a snapshot someone
+  needs is gone. The suite calls `selectExpired` and nothing else, with the
+  clock as an argument and no S3, so it can't pass or fail depending on when
+  it runs.
 - Object storage is only as private as each object's ACL, and this bucket's
   uploader defaulted to public-read (it serves attachments and avatars to
   browsers). Backups went through that uploader for months, so the whole

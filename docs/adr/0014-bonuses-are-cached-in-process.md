@@ -11,7 +11,7 @@ A player's bonuses derive from their whole hot dog log. Computed fresh, that was
 On 2026-10-03 those requests backed up the one event loop for 8–17 seconds. A
 `/hotdog` caught behind them missed Discord's 3-second deadline
 ([0009](0009-the-bot-is-http-only.md)), was saved anyway, and Discord told the
-user it hadn't responded. The retry double-counted Randy's 4 dogs.
+user it hadn't responded. The retry double-counted Randy's 4 glizzies.
 
 ## Decision
 
@@ -32,7 +32,7 @@ user it hadn't responded. The retry double-counted Randy's 4 dogs.
   attaches to one service only, so a second service would need its own database
   or network access to this one.
 - **Invalidate from the JavaScript write paths.** Any path that forgot to
-  invalidate would pay a bonus for deleted or protested dogs, and a phantom
+  invalidate would pay a bonus for deleted or protested glizzies, and a phantom
   bonus throws nothing.
 
 ## Consequences

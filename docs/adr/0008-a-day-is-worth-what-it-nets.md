@@ -15,8 +15,8 @@ Nothing throws. Three places got it wrong, each found separately:
   day netting to zero counted as an eating day. It affected 3 of 26 users on
   production data (`7e31247`).
 - **GlizzyClicker bonuses.** `computeBonuses` filtered to `amount > 0`. Log 5
-  dogs at 7 AM, have the meal protested away that evening, and the next day you
-  collected Big Eater (×100 click) plus Breakfast Boon on dogs that didn't
+  glizzies at 7 AM, have the meal protested away that evening, and the next day you
+  collected Big Eater (×100 click) plus Breakfast Boon on glizzies that didn't
   happen (`a7887bb`).
 - **The single-sitting record.** `/stats` read a raw `MAX(amount)`, so a fully
   protested submission held Single Sesh Sausage Supremacy permanently
@@ -28,7 +28,7 @@ Nothing throws. Three places got it wrong, each found separately:
 
 - `buildUserDatesMap` counts a day only when its net is positive.
 - `computeBonuses` nets the day, and the time-of-day boons are gated on that net
-  being positive. A partial protest keeps the boon: nothing says *which* dog
+  being positive. A partial protest keeps the boon: nothing says *which* glizzy
   was disputed, so a day that still stands at 5 is still a breakfast.
 - `cappedSittings` in `stats.js` (exported) caps every sitting by its Pacific
   day's net, with a later-timestamp tie-break. Both single-sitting records and

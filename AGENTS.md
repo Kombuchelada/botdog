@@ -10,14 +10,13 @@ files and backups. `README.md` › Module map says what each file does.
 Run `npm test` (Node's built-in `node:test`, about a second) before every push, and fix what
 fails. #36 adds `npm run check`; once it lands, that's the command.
 
-Install with `npm ci --ignore-scripts && npm rebuild better-sqlite3 sharp @napi-rs/canvas`. The
-local boot recipe is in `docs/runbook.md` › Running locally.
+Install and boot as `docs/runbook.md` › Running locally says.
 
 ## Deploys
 
 Railway deploys `main` on every push, so a push to `main` is the deploy. Push `main` only when
 the maintainer asks; commit, and push other branches, any time. `docs/runbook.md` › Deployment
-has the settings, and ADR-0010 why `railway.json` launches `node app.js` directly.
+(Railway) has the settings, and ADR-0010 why `railway.json` launches `node app.js` directly.
 
 ## Production belongs to the maintainer
 
@@ -28,7 +27,7 @@ backups in Spaces (ADR-0004).
   bucket: posting, deploying, restarting, setting variables, uploading or deleting.
 - Agents never run `npm run register`: it replaces the slash commands live in Discord.
 - Agents never run a plain `npm install` while `.env` has real creds: `postinstall` runs
-  `npm run register`. Use the install line under Checks.
+  `npm run register`. Install with the `--ignore-scripts` recipe in `docs/runbook.md`.
 - Tests use fakes and a scratch `DB_PATH`; nothing a test runs reaches Discord, Anthropic or
   Spaces. Local runs keep the Spaces keys, `ANTHROPIC_API_KEY` and channel ids blank.
 - `SEASON_END_OVERRIDE` and `GLIZZY_TEST_MODE` are local-only. Never set either in prod.
@@ -91,19 +90,20 @@ The `test-audit` skill's authoring gate is the full check.
 
 - Heatmaps start no earlier than 2025-12-31 and span at most 53 weeks. `HEATMAP_START_ISO` and
   `HEATMAP_MAX_WEEKS` live in both `charts.js` and `dashboard.js`: change them together.
-- Request handlers stay cheap, because the bot and the game share one event loop. A `/hotdog`
+- Request handlers stay cheap, because the bot and the game share one event loop: a `/hotdog`
   stuck behind slow game requests misses Discord's 3 s deadline, saves anyway, and the retry
-  double-counts (Randy, 2026-10-03; ADR-0014). `hotdog-guard.js` asks before a repeat.
+  double-counts (ADR-0014). `hotdog-guard.js` asks before a repeat.
 - `computeRatesFor(st)` in `game.js` mirrors `computeEffectiveRates` in `glizzy.js` effect for
-  effect. Add a new effect type to both; the client once silently dropped `building_synergy`.
+  effect. Add a new effect type to both, or the client shows a wrong /s until the next load.
 - Game lists are patched in place, never re-`innerHTML`'d on a timer: an element replaced
   between `pointerdown` and `pointerup` fires no `click`, which ate taps on mobile. Upgrades
   rebuild only when the visible set changes, and never while `pointerHeld`.
 - The sticky header and the game's balance bar are opaque (`bg-slate-950`), not
-  `backdrop-blur`: a backdrop filter re-rasterizes under every click animation, and on Safari
-  the header's emoji pulsed.
-- `.card { min-width: 0 }` in `dashboard.js` is load-bearing: without it a Chart.js canvas pins
-  its card open, and neither shrinks when the window narrows.
+  `backdrop-blur`: a backdrop filter re-rasterizes under every click animation, which flickers
+  on Safari.
+- `.card { min-width: 0 }` in `dashboard.js` is load-bearing: a grid or flex item's default
+  `min-width: auto` is its Chart.js canvas's current width, and Chart.js shrinks only after its
+  container does, so without it a wide chart pins its card open.
 - The game's leaderboard is an in-page overlay (🏆, `L`) polling `/api/game/leaderboard` every
   10 s, because leaving for `/game/leaderboard` tears down the game loop. `getLeaderboardRows`
   stays identity-free; the route adds names and avatars with `withProfiles()`. It returns the

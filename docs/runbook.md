@@ -8,10 +8,8 @@ maintainer's operational recipes. Every environment variable is described in
 ## Running locally
 
 ```bash
-# Install without postinstall: it runs `npm run register`, which pushes the
-# slash-command list to Discord (a 401 without real creds, a live change with
-# them). --ignore-scripts also skips the native modules' own install, so
-# rebuild those.
+# --ignore-scripts skips postinstall (why: AGENTS.md › Production belongs to
+# the maintainer) and the native modules' own install, so rebuild those.
 npm ci --ignore-scripts
 npm rebuild better-sqlite3 sharp @napi-rs/canvas
 
@@ -52,21 +50,15 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
 
 - **A push to `main` is the deploy.** Railway auto-deploys from `main`; other
   branches deploy nothing.
-- **Every deploy re-registers the slash commands.** `postinstall` runs
-  `npm run register`, which re-publishes the command list in `commands.js` to
-  Discord.
-- **Deploys launch `node app.js` directly, never `npm start`.**
-  `railway.json` pins `startCommand`. Nixpacks' default (`npm run start`) puts
-  npm at PID 1, and npm dies on SIGTERM (status 143, a crash alert) without
-  forwarding it, so `app.js`'s SIGTERM handler never ran and the orphaned app
-  served until SIGKILL. To check locally, SIGTERM the top-level PID only: a
-  terminal hides the bug by signalling the whole process group.
-- **`drainingSeconds: 30`** (also `railway.json`). Railway's default grace
-  between SIGTERM and SIGKILL is 0 s. The 20 s force-exit failsafe in `app.js`
-  has to stay below it.
+- **Every deploy re-registers the slash commands** from `commands.js`, through
+  `postinstall` (AGENTS.md › Production belongs to the maintainer).
+- **`railway.json` launches `node app.js` directly, never `npm start`, and
+  drains for 30 s.** The 20 s force-exit failsafe in `app.js` stays below the
+  drain. Why, and how to check it locally:
+  [ADR-0010](adr/0010-deploys-launch-node-directly.md).
 - **Node 22.** `NIXPACKS_NODE_VERSION=22` on Railway and `engines.node` in
-  `package.json`. `better-sqlite3` is pinned to `^12.x` because `^8.x` has no
-  Node 22 prebuilds; v12 returns integer columns as `Number`, not `BigInt`.
+  `package.json`; the `better-sqlite3` pin that goes with it is in AGENTS.md ›
+  Gotchas.
 - **Variables** are set on the one Railway service; `.env.example` lists them
   all with where each comes from. `NPM_CONFIG_OMIT=dev` plus an empty
   `NPM_CONFIG_PRODUCTION` only silence npm's deprecation warning in the build.
@@ -92,13 +84,22 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
 
 - **Cadence.** Boot + 30 s, then every 30 minutes, plus **Back up now** at
   `/admin/backup`. Each run uploads `backups/db-{ISO}.db.gz` and overwrites
-  `backups/latest.db.gz`, then prunes: every snapshot is kept for 7 days, then
-  the first of each UTC day forever (`backup.js`, `docs/adr/0004`).
+  `backups/latest.db.gz`, then prunes by the retention policy in
+  [ADR-0004](adr/0004-backups-live-in-object-storage.md).
 - **They're private.** Download one from the list at `/admin/backup` (streamed
   through the app, behind admin auth) or from the DigitalOcean console. They
   have no public URL.
-- **Restore.** Download the snapshot, gunzip it, `mv` it over
-  `/database/data.db` from a Railway shell, and restart the service.
+- **Restore.**
+  1. Blank `DO_SPACES_KEY` on Railway. The backup worker runs 30 s after every
+     boot and would otherwise overwrite `backups/latest.db.gz` with whatever
+     database the app booted with (an empty one, on a fresh volume).
+  2. Download the snapshot and gunzip it.
+  3. `mv` it over `/database/data.db` from a Railway shell, and restart the
+     service. If the volume itself is wedged (ADR-0004 › Context), detach it,
+     `railway volume add -m /database`, and upload instead with
+     `railway volume files --volume <id> upload <file.db> /data.db --overwrite`;
+     the file API needs a running deployment.
+  4. Once the data checks out, set `DO_SPACES_KEY` again.
 - **Making old backups private.** Snapshots uploaded before 2026-09 were
   public-read. `/admin/backup` › **Make all backups private** flips their
   ACLs; it doesn't reach the CDN's copies, so follow it with a CDN purge of

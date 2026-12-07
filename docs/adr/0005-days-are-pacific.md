@@ -8,7 +8,7 @@ GlizzyClicker's daily bonuses, the season's end — is a calendar day in
 
 The group lives on the US west coast, and hot dogs are eaten in the evening. A
 UTC day ends at 4 or 5 PM Pacific, so a dinner and the lunch before it land on
-different UTC dates, and a late-night dog counts toward tomorrow. Streaks were
+different UTC dates, and a late-night glizzy counts toward tomorrow. Streaks were
 the first thing to break (`d2e3110`, "use pacific time for streak"), then
 timestamps and heatmaps (`56046a1`).
 

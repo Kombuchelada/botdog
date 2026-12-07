@@ -26,7 +26,8 @@ to claim cadence: 32 at a claim every 271 s, 235 at the server floor.
 
 ## Decision
 
-- `BEYOND_UPGRADES` cost `10^(20 + 0.045·i)` plus a steep tail from #88. The
+- `BEYOND_UPGRADES` cost `10^(20 + 0.045·i)`, plus a steep tail of
+  `0.05·(i−88)²` decades from upgrade index 88 (zero-based) on. The
   main ladder is tuned to the observed player; the tail exists because the worst
   allowed bot out-earns it ~450× by 2031.
 - Tuned so the observed bot buys one every couple of weeks through 2030, and
