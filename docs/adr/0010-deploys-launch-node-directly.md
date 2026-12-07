@@ -40,7 +40,7 @@ so node gets the signal whether or not npm forwards it.
 ## Consequences
 
 - Anything that changes how the process starts (a new `start` script, a
-  Procfile, a Nixpacks setting) must keep node as PID 1.
+  Procfile, a builder setting) must keep node as PID 1.
 - The failsafe must stay below `drainingSeconds`. Raising the failsafe without
   raising the drain brings the crash alerts back.
 - To verify locally, SIGTERM the top-level PID only (`kill -TERM <pid>`), not
@@ -68,3 +68,5 @@ PID 1 and a 0 s drain, mid-finale.
 
 - **Set the two values in the dashboard by hand.** It works, but nothing in
   the repo would then say they're set, or why.
+- Applied 2026-12-07; `railway.json` deleted the same day, so the service's
+  stored settings are the only source.
