@@ -8,15 +8,15 @@ maintainer's operational recipes. Every environment variable is described in
 ## Running locally
 
 ```bash
-# --ignore-scripts skips postinstall (why: AGENTS.md › Production belongs to
-# the maintainer) and the native modules' own install, so rebuild those.
-npm ci --ignore-scripts
-npm rebuild better-sqlite3 sharp @napi-rs/canvas
+# npm ci without postinstall's `npm run register` (why: AGENTS.md › Production
+# belongs to the maintainer), native modules built and load-tested, pre-push
+# hook enabled. Its header says how.
+scripts/install.sh
 
 cp .env.example .env    # dummy Discord creds, DB_PATH=./hotdog-data.db
 node app.js             # http://localhost:3000/
 
-npm test                # node:test, scratch DB_PATH per suite, ~1 s
+npm run check           # ESLint, then node:test (scratch DB_PATH per suite, ~1 s)
 ```
 
 Without a `.env`, the same boot as one line:

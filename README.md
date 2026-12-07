@@ -217,12 +217,13 @@ additions check `PRAGMA table_info` first, so they're idempotent.
 |---|---|
 | `scripts/finale-preview.mjs` | Previews the finale against a real DB without posting; `--write` drafts the Year in Review (`docs/runbook.md`). |
 | `scripts/glizzy-pacing.mjs`, `scripts/lib/glizzy-pacing.mjs` | How long the upgrade catalog lasts a given player: replays a saved state under four bots (observed → worst allowed) and prints upgrades owned per New Year. The math (`goldenK` Monte Carlo, `simulate`) is in `lib/`. Run against a fresh backup before retuning prices; see `docs/glizzy-pacing.md`. |
+| `scripts/install.sh` | The safe install: `npm ci` without `postinstall`'s Discord `register`, the native modules built and load-tested, the pre-push hook enabled. CI runs it too. See `docs/runbook.md`. |
 | `scripts/clicker-import-art.mjs` | Imports GlizzyClicker's pixel art from a staging dir into `assets/clicker/` + `manifest.json`. Gates: exact size per kind (hero/golden 120×90, buildings 40×40, emoji 32×32; never resamples), transparent corners, content ≥20% of the canvas. Owns `EMOJI_NAMES`, the emoji → icon-name table. See `docs/clicker-art.md`. |
 | `scripts/lib/pixel-art.mjs` | Image ops for art importers: flood-fill de-background, chroma key, alpha bounding box. |
 | `scripts/autoplayer.mjs`, `scripts/autoplayer/` | The Autoplayer: plays GlizzyClicker through the real page in headless Playwright Chromium (25 clicks/s, every golden glizzy, buys by the Oracle's ranking extended to price click upgrades at 25/s). Live TUI (`tui.mjs`), rolling gzipped log (`logfile.mjs`), ranking (`rank.js`), systemd user service (`install-service.sh`) with ntfy pushes. See `docs/autoplayer.md`. |
 | `scripts/seed-golden-demo.js` | Seeds a demo DB for showing golden glizzies locally (`docs/golden-glizzy.md` › Local testing). |
 | `assets/clicker/` | GlizzyClicker's pixel art and `manifest.json`. |
-| `test/` | `npm test`: Node's built-in `node:test` over pure functions and a scratch `DB_PATH`. |
+| `test/` | `npm test` (inside `npm run check`): Node's built-in `node:test` over pure functions and a scratch `DB_PATH`. |
 | `examples/` | The discord-example-app files this repo started from; the app doesn't load them. |
 | `railway.json` | Railway deploy config: `startCommand` and `drainingSeconds` (`docs/runbook.md` › Deployment (Railway)). |
 | `GLOSSARY.md` | The domain vocabulary. |
@@ -231,11 +232,10 @@ additions check `PRAGMA table_info` first, so they're idempotent.
 ## Local development
 
 ```bash
-npm ci --ignore-scripts      # why: docs/runbook.md › Running locally
-npm rebuild better-sqlite3 sharp @napi-rs/canvas
+scripts/install.sh           # npm ci without registering slash commands (why: docs/runbook.md)
 cp .env.example .env         # dummy creds, DB_PATH=./hotdog-data.db
 node app.js                  # http://localhost:3000/
-npm test
+npm run check                # lint + tests; the pre-push hook and CI run the same
 ```
 
 `hotdog-data.db` is a gitignored snapshot of the production DB. With

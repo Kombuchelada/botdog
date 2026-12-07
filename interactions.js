@@ -61,11 +61,11 @@ export function registerInteractions(app) {
         case InteractionType.PING:
           return handlePing(res);
 
-        case InteractionType.APPLICATION_COMMAND:
+        case InteractionType.APPLICATION_COMMAND: {
           const { name } = data;
           switch (name) {
             case "hotdog":
-              return handleHotDogCommand(res, req, id);
+              return handleHotDogCommand(res, req);
             case "protest":
               return handleProtestCommand(res, req, id);
             case "leaderboard":
@@ -90,6 +90,7 @@ export function registerInteractions(app) {
               console.error(`unknown command: ${name}`);
               return res.status(400).json({ error: "unknown command" });
           }
+        }
 
         case InteractionType.MESSAGE_COMPONENT:
           return await handleMessageComponent(res, req, data);
@@ -458,7 +459,7 @@ function seasonOverNote(userId) {
  * with the user's id, username, amount, and timestamp. Returns the user's
  * total count from the hotdog_totals view.
  */
-function handleHotDogCommand(res, req, id) {
+function handleHotDogCommand(res, req) {
   const context = req.body.context;
   let user;
   if (context === 0) {

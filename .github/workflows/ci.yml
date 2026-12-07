@@ -1,0 +1,31 @@
+name: CI
+
+# The same check the pre-push hook runs (.githooks/pre-push → npm run check),
+# in a clean room. The repo is public, so Actions minutes are free.
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Lint and test (npm run check)
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22 # package.json engines
+          cache: npm
+      # Not `npm ci`: its postinstall registers slash commands with Discord.
+      # This skips every install script, builds the native modules, and loads
+      # them (see the script's header).
+      - name: Install dependencies
+        run: scripts/install.sh
+      - name: npm run check
+        run: npm run check

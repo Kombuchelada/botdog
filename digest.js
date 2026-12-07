@@ -1,7 +1,5 @@
 import {
-  db,
   getAllEventsStmt,
-  getLeaderboardStmt,
   getTotalHotdogsStmt,
   getArchiveState,
   setArchiveState,

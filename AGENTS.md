@@ -7,8 +7,14 @@ files and backups. `README.md` › Module map says what each file does.
 
 ## Checks
 
-Run `npm test` (Node's built-in `node:test`, about a second) before every push, and fix what
-fails. #36 adds `npm run check`; once it lands, that's the command.
+Run `npm run check` before every push, and fix what fails: ESLint (`eslint.config.mjs`), then
+`npm test` (Node's built-in `node:test`, about a second). `.githooks/pre-push` runs it and refuses
+the push on failure; never bypass it with `--no-verify`. CI (`.github/workflows/ci.yml`) runs the
+same on every PR and push to `main`, and is the full list: when it gains a step, run that too.
+
+ESLint can't see the client JS that `dashboard.js`, `game.js`, `numbers.js`, `admin.js` and
+`nav.js` send inside template strings; check those changes in a browser. Empty `catch {}` is
+allowed (the codebase's best-effort idiom).
 
 Install and boot as `docs/runbook.md` › Running locally says.
 
@@ -27,7 +33,7 @@ backups in Spaces (ADR-0004).
   bucket: posting, deploying, restarting, setting variables, uploading or deleting.
 - Agents never run `npm run register`: it replaces the slash commands live in Discord.
 - Agents never run a plain `npm install` while `.env` has real creds: `postinstall` runs
-  `npm run register`. Install with the `--ignore-scripts` recipe in `docs/runbook.md`.
+  `npm run register`. Install with `scripts/install.sh`, which skips it and still builds the native modules.
 - Tests use fakes and a scratch `DB_PATH`; nothing a test runs reaches Discord, Anthropic or
   Spaces. Local runs keep the Spaces keys, `ANTHROPIC_API_KEY` and channel ids blank.
 - `SEASON_END_OVERRIDE` and `GLIZZY_TEST_MODE` are local-only. Never set either in prod.

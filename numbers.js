@@ -244,11 +244,9 @@ export function computeNumbers() {
   const daysRemaining = Math.max(0, Math.round((keyToUtcNoon(YEAR_END_KEY) - keyToUtcNoon(todayKey)) / MS_DAY));
 
   const series = { dailyNet: [], startKey: YEAR_START_KEY };
-  let cumulative = 0;
   for (let i = 0; i < daysElapsed; i++) {
     const key = toPacificDateKey(new Date(keyToUtcNoon(YEAR_START_KEY).getTime() + i * MS_DAY));
     const net = daily.get(key) || 0;
-    cumulative += net;
     series.dailyNet.push(net);
   }
 

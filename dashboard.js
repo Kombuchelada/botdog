@@ -2,7 +2,6 @@ import express from "express";
 import { seasonNow, isSeasonOver } from "./season.js";
 import { buildResults, STATE_REVIEW_STORY_ID } from "./finale.js";
 import {
-  db,
   getAllEventsStmt,
   getLeaderboardStmt,
   getTotalHotdogsStmt,
@@ -727,7 +726,6 @@ function renderMemorialSection({ results, reviewStoryId }) {
 }
 
 function renderOverviewPage(data) {
-  const usersForPicker = JSON.stringify(data.userList);
   const body = `
     ${data.final ? renderMemorialSection(data.final) : `<section class="mb-10">
       <div class="grid md:grid-cols-3 gap-6 items-center">
@@ -1250,7 +1248,7 @@ function renderMediaItem(a) {
   return `<img src="${esc(a.public_url)}" alt="" loading="lazy">`;
 }
 
-function renderStoryCarousel(media, storyId) {
+function renderStoryCarousel(media) {
   if (media.length === 0) return "";
   if (media.length === 1) {
     return `<div class="aspect-[16/9] overflow-hidden bg-slate-900 flex items-center justify-center">${renderMediaItem(media[0])}</div>`;
@@ -1361,7 +1359,7 @@ function renderStoryPage(story) {
       <a href="/archive" class="text-slate-400 hover:text-slate-200 text-sm">← back to archive</a>
     </section>
     <article class="card overflow-hidden mb-8 max-w-3xl mx-auto">
-      ${renderStoryCarousel(media, story.id)}
+      ${renderStoryCarousel(media)}
       <div class="p-6 md:p-8">
         <div class="text-xs uppercase tracking-widest text-accent-soft mb-2">${esc(dateLabel)}</div>
         <h1 class="text-3xl md:text-4xl font-bold text-white tracking-tight mb-3">${esc(story.title)}</h1>
@@ -1432,7 +1430,7 @@ function renderArchivePage(allStories, activeTag) {
         : formatStoryDate(s.period_end || s.period_start);
       return `
         <article class="card overflow-hidden mb-8">
-          ${renderStoryCarousel(media, s.id)}
+          ${renderStoryCarousel(media)}
           <div class="p-6 md:p-8">
             <div class="flex items-center justify-between mb-2">
               <div class="text-xs uppercase tracking-widest text-accent-soft">${esc(dateLabel)}</div>

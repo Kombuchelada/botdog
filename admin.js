@@ -10,7 +10,6 @@ import {
   getStoryByIdStmt,
   updateStoryStmt,
   setStoryHiddenStmt,
-  deleteStoryStmt,
   getArchiveAttachmentByIdStmt,
   getArchiveAttachmentsForMessageStmt,
 } from "./database.js";

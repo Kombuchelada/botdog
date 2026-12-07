@@ -15,7 +15,7 @@ import {
   upsertUserProfileStmt,
   insertEventWithTimestampStmt,
 } from "../database.js";
-import { computeEffectiveRates, BUILDINGS } from "../glizzy.js";
+import { computeEffectiveRates } from "../glizzy.js";
 import { toPacificDateKey } from "../stats.js";
 
 const UPGRADES_FULL = [

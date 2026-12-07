@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Runs `npm run check` (lint, then the tests) before every push, and refuses
+# the push if it fails. CI runs the same command on every pull request and on
+# main, so a push this lets through is one CI should pass.
+#
+# Installed by package.json's prepare script (git config core.hooksPath
+# .githooks), which `npm install` and scripts/install.sh run.
+#
+# `git push --no-verify` skips it. That's for a human in an emergency only:
+# an agent never uses it, and fixes the failure instead.
+set -euo pipefail
+cd "$(git rev-parse --show-toplevel)"
+
+# Pushes that only delete branches send no code.
+zero=0000000000000000000000000000000000000000
+head=$(git rev-parse HEAD)
+code=""
+elsewhere=""
+while read -r local_ref local_sha _remote_ref _remote_sha; do
+  if [ "$local_sha" = "$zero" ]; then continue; fi
+  code=1
+  if [ "$local_sha" != "$head" ]; then elsewhere="$elsewhere $local_ref"; fi
+done
+[ -z "$code" ] && exit 0
+
+if [ -n "$elsewhere" ]; then
+  echo "pre-push: warning:$elsewhere isn't HEAD; checking the working tree, not that commit" >&2
+elif [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "pre-push: warning: uncommitted changes; checking the working tree, not the pushed commit" >&2
+fi
+
+npm run check || {
+  echo "pre-push: refusing the push: npm run check failed" >&2
+  exit 1
+}

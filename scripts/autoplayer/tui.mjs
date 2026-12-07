@@ -140,6 +140,8 @@ export function createTui({ title }) {
     // Clip to the terminal; a wrapped line would scroll the whole frame.
     const clip = (s) => {
       let vis = 0, outS = "";
+      // ANSI escape sequences are what this splits on.
+      // eslint-disable-next-line no-control-regex
       for (const part of s.split(/(\x1b\[[0-9;?]*[a-zA-Z])/)) {
         if (part.startsWith("\x1b[")) { outS += part; continue; }
         for (const ch of part) {

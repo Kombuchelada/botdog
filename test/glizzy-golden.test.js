@@ -7,7 +7,7 @@
 // glizzy.js reaches the DB at import time (database.js opens the file on
 // module load), so DB_PATH is pointed at a scratch file before any import.
 
-import { test, before, after } from "node:test";
+import { test, after } from "node:test";
 import assert from "node:assert/strict";
 import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
