@@ -57,21 +57,21 @@ DB_PATH=./hotdog-data.db ADMIN_PASSWORD=devpassword \
   the drain. Why, and how to check it locally:
   [ADR-0010](adr/0010-deploys-launch-node-directly.md). Changing it:
   › Railway settings.
-- **Node 22.** `NIXPACKS_NODE_VERSION=22` on Railway and `engines.node` in
-  `package.json`; the `better-sqlite3` pin that goes with it is in AGENTS.md ›
+- **Node 22.** The service builds with Railpack, which takes Node from
+  `engines.node` in `package.json`. (`NIXPACKS_NODE_VERSION` on the service is
+  a leftover from the Nixpacks builder; Railpack ignores it.) the `better-sqlite3` pin that goes with it is in AGENTS.md ›
   Gotchas.
 - **Variables** are set on the one Railway service; `.env.example` lists them
-  all with where each comes from. `NPM_CONFIG_OMIT=dev` plus an empty
-  `NPM_CONFIG_PRODUCTION` only silence npm's deprecation warning in the build.
+  all with where each comes from.
 - **Hosting.** Railway Hobby plan: SQLite on a Railway volume, which attaches
   to one service only. Object storage is DO Spaces (`sfo3`) with its CDN.
 
 ## Railway settings
 
 `.railway/railway.ts` declares the service's settings. Railway doesn't read it
-on deploy; an apply stores them on the service. Until the first apply,
-`railway.json` carries the start command and drain instead, and Railway reads
-it until 2027-01-01.
+on deploy; an apply stores them on the service, and the service keeps them
+whatever the repo holds. First applied 2026-12-07, after which `railway.json`
+(Config as Code, which Railway stops reading on 2027-01-01) was deleted.
 
 - **Preview** (anyone, read-only): `railway link` to the project, then
   `railway config plan`. Needs `node_modules` (`scripts/install.sh`).

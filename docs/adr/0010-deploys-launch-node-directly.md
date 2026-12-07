@@ -40,7 +40,7 @@ so node gets the signal whether or not npm forwards it.
 ## Consequences
 
 - Anything that changes how the process starts (a new `start` script, a
-  Procfile, a Nixpacks setting) must keep node as PID 1.
+  Procfile, a builder setting) must keep node as PID 1.
 - The failsafe must stay below `drainingSeconds`. Raising the failsafe without
   raising the drain brings the crash alerts back.
 - To verify locally, SIGTERM the top-level PID only (`kill -TERM <pid>`), not
@@ -63,6 +63,8 @@ PID 1 and a 0 s drain, mid-finale.
   service, its domains and its volume, never a secret. After the first apply
   the partial owns the service and the volume, so removing either from the
   file deletes it on the next apply.
+- Applied 2026-12-07; `railway.json` deleted the same day, so the service's
+  stored settings are the only source.
 
 ### Alternatives rejected
 
