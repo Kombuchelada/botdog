@@ -23,7 +23,6 @@ Install and boot as `docs/runbook.md` › Running locally says.
 Railway deploys `main` on every push, so a push to `main` is the deploy. Push `main` only when
 the maintainer asks; commit, and push other branches, any time. `docs/runbook.md` › Deployment
 (Railway) has the settings, and ADR-0010 why `.railway/railway.ts` launches `node app.js` directly.
-Agents may run `railway config plan`; only the maintainer runs `railway config apply`.
 
 ## Production belongs to the maintainer
 
@@ -33,6 +32,7 @@ backups in Spaces (ADR-0004).
 - Only the maintainer acts on the live Discord app or guild, Railway prod, or the real Spaces
   bucket: posting, deploying, restarting, setting variables, uploading or deleting.
 - Agents never run `npm run register`: it replaces the slash commands live in Discord.
+- Agents may run `railway config plan`, which only reads; `railway config apply` is the maintainer's.
 - Agents never run a plain `npm install` while `.env` has real creds: `postinstall` runs
   `npm run register`. Install with `scripts/install.sh`, which skips it and still builds the native modules.
 - Tests use fakes and a scratch `DB_PATH`; nothing a test runs reaches Discord, Anthropic or

@@ -1,39 +1,37 @@
 import { defineRailway, github, project, service, volume } from "railway/iac";
 
-// The botdog service on Railway, as code (ADR-0010). Preview with `railway config plan`; only the maintainer
-// runs `railway config apply` (AGENTS.md › Production belongs to the maintainer). Railway doesn't read this
-// file at deploy time: a setting changes only when someone applies it.
-//
-// A named partial, as `railway config migrate` writes for one service: an apply manages only what this file
-// declares, and leaves the rest of the project (the old detached `botdog-volume`) alone. Once applied, the
-// partial owns the service and its volume, so deleting either from this file deletes it on the next apply.
+// The botdog service on Railway, as code (ADR-0010). Plan and apply it as docs/runbook.md › Railway settings says.
+// A named partial, as `railway config migrate` writes for one service: it manages only what it declares.
 export const partial = "botdog";
+
+// Names and values below are the live ones (`railway config pull`), so the plan changes nothing it shouldn't.
+const REGION = "us-west2";
+// The port app.js listens on, through Railway's PORT; both domains route to it.
+const PORT = 8080;
 
 export default defineRailway(() => {
   const botdog = service("botdog", {
+    // A push to main is the deploy (AGENTS.md › Deploys). Railway doesn't wait for GitHub checks.
     source: github("Kombuchelada/botdog", { branch: "main", checkSuites: false }),
     build: { builder: "RAILPACK" },
     deploy: {
-      // node at PID 1, so Railway's SIGTERM reaches app.js's shutdown handler; `npm start` swallowed it and
-      // every deploy raised a crash alert (ADR-0010).
+      // node at PID 1, so Railway's SIGTERM reaches app.js's shutdown handler (ADR-0010).
       startCommand: "node app.js",
-      // Grace between SIGTERM and SIGKILL. Railway's default is 0; app.js's force-exit failsafe fires at 20 s
-      // and must stay below this (ADR-0010).
+      // Railway's default grace is 0 s; app.js's force-exit failsafe needs time to fire first (ADR-0010).
       drainingSeconds: 30,
     },
-    replicas: { "us-west2": 1 },
-    // Both live domains, declared so an apply can't drop either. `domains` overwrites `networking.customDomains`,
-    // so the custom domain goes here and Railway's generated one in `networking`.
-    domains: [{ domain: "yearoftheglizzy.com", port: 8080 }],
-    networking: { serviceDomains: { "botdog-production.up.railway.app": { port: 8080 } } },
+    // One replica: SQLite, on a volume that attaches to one instance.
+    replicas: { [REGION]: 1 },
+    // Both live domains, declared so an apply can't drop either. `domains` overwrites
+    // `networking.customDomains`, so the custom domain goes here and Railway's generated one in `networking`.
+    domains: [{ domain: "yearoftheglizzy.com", port: PORT }],
+    networking: { serviceDomains: { "botdog-production.up.railway.app": { port: PORT } } },
     volumeMounts: {
-      // The SQLite database (ADR-0004). Region and size match the live volume: leaving them out plans them as
-      // null, a destructive change. After growing the volume in the dashboard, raise sizeMB to match before the
-      // next apply, or the plan asks to shrink it.
-      "/database": volume("botdog-volume-5CAL", { region: "us-west2", sizeMB: 5000 }),
+      // The SQLite database (ADR-0004). Leaving out region or size plans them as null, a destructive change.
+      "/database": volume("botdog-volume-5CAL", { region: REGION, sizeMB: 5000 }),
     },
   });
 
-  // Variables stay in Railway: unmanaged, so no apply reads, writes or deletes a secret.
+  // Variables stay in Railway: no apply reads, writes or deletes a secret.
   return project("sublime-solace", { variables: { managed: false }, resources: [botdog] });
 });

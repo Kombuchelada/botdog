@@ -48,24 +48,23 @@ so node gets the signal whether or not npm forwards it.
 
 ## Addendum, 2026-12-07: the settings move to `.railway/railway.ts`
 
-Railway deprecated Config as Code: it stops reading `railway.json` on
-2027-01-01, the instant the season ends and the finale runs (ADR-0007). A
-deploy or restart after that would go back to `npm start` at PID 1 and a 0 s
-drain, mid-finale.
+Railway deprecated Config as Code and stops reading `railway.json` on
+2027-01-01, hours before the season ends and the finale runs (ADR-0007). A
+deploy after that would go back to the builder's default start command at
+PID 1 and a 0 s drain, mid-finale.
 
-- `.railway/railway.ts` (Infrastructure as Code, `railway/iac`) now declares
-  `startCommand: "node app.js"` and `drainingSeconds: 30`, and the service,
-  domains and volume as they stand, so its plan changes nothing else.
-- Railway doesn't read the file at deploy time. `railway config apply` writes
-  the settings into the service, where they stay whatever the repo holds.
-  Until the maintainer applies it, `railway.json` is still what Railway reads,
-  so both carry the same two values. `railway.json` is deleted once the apply
-  is confirmed (#43).
-- Variables are unmanaged, so no apply touches a secret. The file is a named
-  partial, so it manages only what it declares: the old detached volume stays
-  out of it.
-- The service builds with Railpack now, not Nixpacks. The Consequences above
-  still hold: whatever starts the process must keep node at PID 1.
+- `.railway/railway.ts` (Infrastructure as Code) declares the same
+  `startCommand` and `drainingSeconds`. Where this record says `railway.json`,
+  read that file.
+- Railway doesn't read it at deploy time. `railway config apply` stores the
+  settings on the service, where they hold whatever the repo contains, so
+  `railway.json` can go once they're applied (#43).
+- It is a named partial with variables unmanaged: an apply touches only the
+  service, its domains and its volume, never a secret. After the first apply
+  the partial owns the service and the volume, so removing either from the
+  file deletes it on the next apply.
 
-Rejected: setting the two values by hand in the dashboard. It works, but
-nothing in the repo would then say they're set, or why.
+### Alternatives rejected
+
+- **Set the two values in the dashboard by hand.** It works, but nothing in
+  the repo would then say they're set, or why.
