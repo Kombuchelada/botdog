@@ -195,11 +195,6 @@ function aggregateDaily(events, userId) {
   return map;
 }
 
-function startOfPacificDay(date) {
-  const key = toPacificDateKey(date);
-  return new Date(key + "T08:00:00Z"); // Pacific midnight is roughly 8 UTC; close enough for grid math
-}
-
 function shiftDays(date, days) {
   const d = new Date(date);
   d.setUTCDate(d.getUTCDate() + days);

@@ -1,5 +1,4 @@
 import {
-  db,
   getLifetimeEventsStmt,
   getLifetimeUserTotalStmt,
   getHotdogEventsVersionStmt,

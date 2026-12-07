@@ -6,6 +6,7 @@
 //
 // Not a module: no imports, no exports, and it `return`s at top level — the
 // launcher wraps it in a function. `decide` comes from rank.js.
+/* global decide -- rank.js, prepended by the launcher */
 
 const CPS = 25;             // MAX_CLICKS_PER_SECOND in glizzy.js
 const TICK_MS = 40;         // one click per tick at 25/s

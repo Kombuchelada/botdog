@@ -8,7 +8,7 @@ import { seasonNow } from "./season.js";
 
 export function getLeaderboard() {
   const rows = getLeaderboardStmt.all();
-  let leaderboardText = "";
+  let leaderboardText;
   if (rows.length === 0) {
     leaderboardText = "No hot dog counts yet!";
   } else {
