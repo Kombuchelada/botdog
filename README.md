@@ -148,10 +148,13 @@ Spaces with CDN.
 ## Local development
 
 ```bash
-# Clone, install (skip postinstall if you don't have Discord creds)
+# Clone, install (without registering slash commands with Discord)
 git clone <repo>
 cd botdog
-npm install --ignore-scripts
+scripts/install.sh
+
+# Lint + tests; the pre-push hook and CI run the same
+npm run check
 
 # The repo includes a snapshot of the production DB at hotdog-data.db
 # for local testing (gitignored). Use it via DB_PATH.

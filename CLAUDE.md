@@ -121,7 +121,8 @@ ALTER migration (idempotent — checks `PRAGMA table_info`).
   push to `main` is gated on the owner asking for it.
 - **`postinstall` runs `npm run register`**, which pushes the slash command
   list to Discord. Locally this fails with 401 if Discord credentials aren't
-  in `.env`; use `npm install --ignore-scripts` to skip.
+  in `.env`, and with them it really registers. Install with
+  `scripts/install.sh` instead (see Running locally).
 - **Anti-cheat in GlizzyClicker** uses *previous*-state production rates for
   the earnings budget, not the claimed end state. Otherwise a cheater could
   claim N buildings and reap their production in the same tick.
@@ -395,8 +396,8 @@ ALTER migration (idempotent — checks `PRAGMA table_info`).
 ## Running locally
 
 ```bash
-# Skip the postinstall (Discord command push) if you don't have creds locally
-npm install --ignore-scripts
+# Install without registering slash commands with Discord (below)
+scripts/install.sh
 
 # Boot pointing at the local DB copy (the prod DB lives in /database on Railway)
 DB_PATH=./hotdog-data.db \
@@ -415,6 +416,34 @@ round-trip.
 The local repo includes `hotdog-data.db` (gitignored via `*.db`) — a snapshot
 of the production database the owner downloaded for testing. There's also a
 `*.db.bak` pattern in gitignore for backups.
+
+### Installing without registering
+
+`npm install` / `npm ci` run `postinstall` → `npm run register`, which pushes
+the slash command list to Discord. `scripts/install.sh` is the safe install,
+for every fresh checkout or worktree and for CI: `npm ci --ignore-scripts`,
+then `npm rebuild better-sqlite3 sharp` (named packages' scripts only, never
+the root's — `--ignore-scripts` alone leaves better-sqlite3 without its native
+binding), then `npm run prepare`, then it loads all three native modules
+(better-sqlite3, sharp, @napi-rs/canvas). Never run `npm run register` unless
+you mean to change the live bot's commands.
+
+### Checks
+
+- **`npm run check`** is the gate: `npm run lint` (ESLint, `eslint.config.mjs`)
+  then `npm test`. It exits non-zero if either fails.
+- **Lint** is `@eslint/js` recommended with Node globals; the one browser file
+  is `scripts/autoplayer/page.js`. The client JS that `dashboard.js`,
+  `game.js`, `numbers.js`, `admin.js` and `nav.js` send to the browser is
+  inside template strings, so ESLint doesn't see it. Empty `catch {}` is
+  allowed (the codebase's best-effort idiom).
+- **Pre-push hook**: `.githooks/pre-push` runs `npm run check` and refuses the
+  push if it fails. `package.json`'s `prepare` script installs it
+  (`git config core.hooksPath .githooks`); `scripts/install.sh` runs it.
+  `--no-verify` is for a human in an emergency, never for an agent.
+- **CI**: `.github/workflows/ci.yml` runs `scripts/install.sh` then
+  `npm run check` on Node 22 for every pull request and every push to `main`.
+  The repo is public, so its Actions minutes are free.
 
 ---
 

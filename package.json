@@ -1,8 +1,8 @@
 {
-  "name": "discord-getting-started",
+  "name": "botdog",
   "private": true,
   "version": "1.0.0",
-  "description": "Discord example app",
+  "description": "Year of the Glizzy: a Discord bot that counts a friend group's hot dogs, its public dashboard, and the GlizzyClicker idle game",
   "main": "app.js",
   "type": "module",
   "engines": {
@@ -11,12 +11,15 @@
   "scripts": {
     "start": "node app.js",
     "test": "node --test test/*.test.js",
+    "lint": "eslint .",
+    "check": "npm run lint && npm test",
+    "prepare": "git config core.hooksPath .githooks 2>/dev/null || true",
     "register": "node commands.js",
     "dev": "nodemon app.js",
     "postinstall": "npm run register",
     "autoplayer": "node scripts/autoplayer.mjs"
   },
-  "author": "Shay DeWael",
+  "author": "Kombuchelada",
   "license": "MIT",
   "dependencies": {
     "@anthropic-ai/sdk": "^0.96.0",
@@ -34,6 +37,9 @@
     "sharp": "^0.34.5"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "globals": "^17.15.0",
     "nodemon": "^3.0.0",
     "playwright": "^1.63.0"
   }
