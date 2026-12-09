@@ -80,15 +80,38 @@ test("an affordable golden upgrade is bought before the ranking's #1", () => {
   assert.equal(d.buy.id, cheapest.id);
 });
 
-test("it saves for #1 rather than buying something cheaper", () => {
-  // 50 glizzies: a Mustard Stand (15) is affordable, Sharper Knife (100) is #1.
+test("it saves for a better buy when the wait is short", () => {
+  // 50 glizzies at 25/s: Sharper Knife (100, pays back in 4 s) is 2 s away;
+  // a Mustard Stand (15) is affordable but takes 150 s to pay back.
   const d = decide(args({ glizzies: 50 }));
   assert.equal(d.wait.id, "sharper_knife");
   assert.equal(d.short, 50);
 });
 
+test("it buys now rather than wait long for a slightly better ratio", () => {
+  // No clicking, 3 Bun Factories (3/s), 100 glizzies. The ranking's #1 is a
+  // Glizzy Cart (1100, 138 s payback) but it's 333 s away; a Mustard Stand
+  // (15, 150 s payback) is affordable now. Payback alone would idle the bank.
+  const a = args({ glizzies: 100, buildings: { bun_factory: 3 } }, 0);
+  assert.equal(rankPurchases(a)[0].id, "glizzy_cart");
+  assert.equal(decide(a).buy?.id, "mustard_stand");
+});
+
+test("it never saves for what it can't afford before the season ends", () => {
+  // As above, but the knife's 2 s wait outlasts the season: buy what's affordable.
+  assert.equal(decide({ ...args({ glizzies: 50 }), secondsLeft: 1 }).buy?.id, "mustard_stand");
+  // Nothing affordable in time: nothing to do.
+  assert.equal(decide({ ...args({ glizzies: 0 }), secondsLeft: 0 }), null);
+});
+
 test("it buys #1 the moment it's affordable", () => {
   assert.equal(decide(args({ glizzies: 100 })).buy.id, "sharper_knife");
+});
+
+test("the reserve is never spent", () => {
+  const d = decide({ ...args({ glizzies: 100 }), reserve: 50 });
+  assert.equal(d.wait.id, "sharper_knife");
+  assert.equal(d.short, 50);
 });
 
 test("owned upgrades are not candidates", () => {

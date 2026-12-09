@@ -2,12 +2,15 @@
 // so the page runs it against game.js's computeRatesFor and the tests run it
 // against glizzy.js's computeEffectiveRates.
 //
-// It's the Oracle's ranking (docs/oracle.md) with one change: an Autoplayer
+// The ranking is the Oracle's (docs/oracle.md) with one change: an Autoplayer
 // clicks at a known rate, so click upgrades have a known value and are priced
 // at Δ(perSecond + cps × perClick) instead of being skipped. Golden upgrades
 // still can't be priced (their value is how many glizzies you catch, which is
 // a Monte Carlo — docs/glizzy-pacing.md), so they're bought as soon as they're
 // affordable instead of ranked.
+//
+// The choice from that ranking counts the wait as well as the payback, and
+// stops at the season's end: see `decide`.
 //
 // No imports and no top-level code besides the exports: the launcher strips
 // the `export` keywords and injects this file into the page as-is.
@@ -53,20 +56,38 @@ export function rankPurchases({ state, catalog, ratesFor, nextCost, cps }) {
 // What to do right now:
 //   { buy: candidate }               — buy this, now
 //   { wait: candidate, short }       — saving for this; `short` glizzies to go
-//   null                             — nothing left that adds anything
-// An affordable golden upgrade always comes first (cheapest of them). Otherwise
-// it's the ranking's #1 or nothing: buying something cheaper while saving only
-// delays the best purchase.
+//   null                             — nothing left that adds anything in time
+// An affordable golden upgrade always comes first (cheapest of them).
+// Otherwise it's the candidate that pays for itself soonest *counting the wait
+// to afford it*: wait + payback, both at the unbuffed income the ranking uses.
+// Payback alone saves for the best ratio however far off it is; when the
+// catalog's ratios sit within a few percent of each other (they do, late),
+// that leaves a bank idle for weeks to gain almost nothing.
+//
+//   secondsLeft  time to the season's end. A candidate that can't be afforded
+//                by then is never saved for: only lifetime counts on the
+//                leaderboard, and a purchase after the end adds none of it.
+//                Infinity once the season is over.
+//   reserve      glizzies kept back from spending (the page keeps enough for
+//                Lucky!'s full payout).
 export function decide(args) {
-  const { state, catalog } = args;
+  const { state, catalog, ratesFor, cps, secondsLeft = Infinity, reserve = 0 } = args;
+  const spendable = state.glizzies - reserve;
   const owned = new Set(state.upgrades_owned);
   const golden = catalog.upgrades
-    .filter((u) => !owned.has(u.id) && GOLDEN_EFFECTS.includes(u.effect.type) && u.cost <= state.glizzies)
+    .filter((u) => !owned.has(u.id) && GOLDEN_EFFECTS.includes(u.effect.type) && u.cost <= spendable)
     .sort((a, b) => a.cost - b.cost)[0];
   if (golden) return { buy: { kind: "upgrade", id: golden.id, name: golden.name, cost: golden.cost } };
 
-  const best = rankPurchases(args)[0];
+  const r = ratesFor({ buildings: state.buildings, upgrades_owned: state.upgrades_owned, golden_effects: [] });
+  const income = r.perSecond + cps * r.perClick;
+  let best = null, bestScore = Infinity;
+  for (const c of rankPurchases(args)) {
+    const wait = c.cost <= spendable ? 0 : income > 0 ? (c.cost - spendable) / income : Infinity;
+    if (wait > secondsLeft) continue;
+    if (wait + c.payback < bestScore) { best = c; bestScore = wait + c.payback; }
+  }
   if (!best) return null;
-  if (best.cost <= state.glizzies) return { buy: best };
-  return { wait: best, short: best.cost - state.glizzies };
+  if (best.cost <= spendable) return { buy: best };
+  return { wait: best, short: best.cost - spendable };
 }

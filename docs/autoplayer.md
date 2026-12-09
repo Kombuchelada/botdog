@@ -2,8 +2,8 @@
 
 A personal program that plays GlizzyClicker for you through the real game page
 (see **Autoplayer** in `GLOSSARY.md`). It clicks the glizzy at the server's limit,
-claims every golden glizzy, and buys the best purchase as soon as it can afford
-it. It isn't served by the site; it runs on your machine against
+claims every golden glizzy, and buys whatever pays back soonest, counting the
+wait to afford it. It isn't served by the site; it runs on your machine against
 `yearoftheglizzy.com`.
 
 ## Setup
@@ -110,7 +110,7 @@ NTFY_TOKEN=tk_…        # only for a topic that needs auth
 |---|---|
 | Clicking | 25 clicks/s, which is `MAX_CLICKS_PER_SECOND`. Clicks are paced off the clock, so a late tick catches up. A backlog of more than a second (throttled tab) is dropped rather than burst. |
 | Golden glizzies | Clicked within 200 ms of appearing. The reward is logged. |
-| Buying | Buy quantity is forced to ×1. An affordable golden upgrade is bought first. Otherwise it buys the ranking's #1 the moment it's affordable, and buys nothing cheaper while saving for it. Each pass (every 250 ms) keeps buying until it has to save, up to 50, so a big bank gets spent in seconds. |
+| Buying | Buy quantity is forced to ×1. An affordable golden upgrade is bought first. Otherwise it picks by [the choice](#the-choice) below and buys the moment that's affordable, buying nothing else while it saves. Each pass (every 250 ms) keeps buying until it has to save, up to 50, so a big bank gets spent in seconds. |
 
 ### The ranking
 
@@ -127,6 +127,28 @@ The ranking lives in `scripts/autoplayer/rank.js`. It's pure and is tested
 against `glizzy.js`'s `computeEffectiveRates` (`test/autoplayer-rank.test.js`).
 In the page it runs against `game.js`'s own `computeRatesFor`, exposed by the
 read-only `window.__glizzy` hook, so it always matches whatever is deployed.
+
+### The choice
+
+The ranking alone isn't the pick. Late in the catalog the ratios sit within a
+few percent of each other, and the cheapest payback can be a purchase weeks
+away. Saving for it leaves the whole bank idle that long to gain almost
+nothing. (In December 2026 the #1 was Cross-Brane Mergers at 1.1e21, at a
+95-day payback, against buildings at 96–102 days. The bank sat idle for four
+weeks, and the Mergers were still a month off at the season's end.)
+
+So `decide` scores each candidate by **wait + payback**. The wait is the time
+to afford it at the same unbuffed income the ranking uses, and the payback is
+cost ÷ Δ. The lowest score wins. Two more rules apply:
+
+- **The season's end.** It never saves for a candidate it can't afford
+  before the season ends (`season.js`, injected by the launcher). Only
+  lifetime counts on the leaderboard, so a purchase after the end adds
+  nothing to the finish. Once the season is over there's no limit.
+- **The Lucky! reserve.** Lucky! pays 20% of the bank, capped at 10 minutes
+  of production. It pays the full cap only while the bank holds 50 minutes of
+  production, so spending stops at 3000 s × 13 (a Super Frenzy) of unbuffed
+  /s. That's a fraction of a day's income.
 
 ## How it hangs together
 

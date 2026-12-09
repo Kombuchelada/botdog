@@ -6,11 +6,15 @@
 //
 // Not a module: no imports, no exports, and it `return`s at top level — the
 // launcher wraps it in a function. `decide` comes from rank.js.
-/* global decide -- rank.js, prepended by the launcher */
+/* global decide, SEASON_END_MS -- rank.js and season.js's end, prepended by the launcher */
 
 const CPS = 25;             // MAX_CLICKS_PER_SECOND in glizzy.js
 const TICK_MS = 40;         // one click per tick at 25/s
 const MAX_BUYS_PER_PASS = 50;
+// Lucky! pays 20% of the bank, capped at 600 s of the live /s (GOLDEN_BONUSES
+// in glizzy.js), so it pays the full cap only while the bank holds 3000 s of
+// /s. Spending never dips below that; ×13 keeps it true under a Super Frenzy.
+const LUCKY_RESERVE_SEC = (600 / 0.2) * 13;
 
 if (window.__autoplayer) return;
 // Mid-load, window.GAME can exist before game.js's script has defined the
@@ -99,12 +103,16 @@ setInterval(() => {
   // minutes on them. Capped so a pass can't hog the page's thread.
   for (let n = 0; n < MAX_BUYS_PER_PASS; n++) {
     const state = g.state;
+    const unbuffed = g.computeRatesFor({ ...state, golden_effects: [] }).perSecond;
+    const left = (SEASON_END_MS - Date.now()) / 1000;
     const d = decide({
       state,
       catalog,
       ratesFor: g.computeRatesFor,
       nextCost: (id) => g.buildingCost(id, 1),
       cps: CPS,
+      secondsLeft: left > 0 ? left : Infinity,
+      reserve: LUCKY_RESERVE_SEC * unbuffed,
     });
     if (!d) { target = null; return; }
     if (d.wait) { target = d.wait; return; }

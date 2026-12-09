@@ -23,6 +23,7 @@ import { parseArgs } from "node:util";
 import { openLog } from "./autoplayer/logfile.mjs";
 import { createTui, statusLine, fmtDur, income, live } from "./autoplayer/tui.mjs";
 import { standings } from "./autoplayer/leaderboard.mjs";
+import { SEASON_END } from "../season.js";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const SESSION_COOKIE = "glizzy_session"; // oauth.js
@@ -81,7 +82,10 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // rank.js is an ES module so the tests can import it; in the page it's just
 // source, so the exports come off and everything shares one function scope.
+// The season's end goes in as a constant: decide() never saves for what it
+// can't buy before then.
 const PAYLOAD = "(function () {\n" +
+  "const SEASON_END_MS = " + SEASON_END.getTime() + ";\n" +
   readFileSync(join(HERE, "autoplayer", "rank.js"), "utf8").replace(/^export /gm, "") + "\n" +
   readFileSync(join(HERE, "autoplayer", "page.js"), "utf8") + "\n})();";
 const DRAIN = "window.__autoplayer ? (window.__autoplayer.drain ? window.__autoplayer.drain() : window.__autoplayer) : null";
