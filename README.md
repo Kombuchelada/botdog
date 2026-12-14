@@ -277,6 +277,14 @@ chart renderer, dashboard, admin panel, GlizzyClicker game, and everything
 else was built incrementally over a few weeks of pair-programming sessions
 with Claude Code.
 
+## Support
+
+- **Questions and ideas:** ask in [Discussions](https://github.com/Kombuchelada/kombuchelada.github.io/discussions), one forum for all my projects.
+- **Bugs:** [open an issue](https://github.com/Kombuchelada/botdog/issues/new/choose).
+- **No GitHub account:** [other ways to reach me](https://kombuchelada.github.io/#help).
+
+If Year of the Glizzy is useful to you, you can [support my work on Ko-fi](https://ko-fi.com/captain_dan).
+
 ## License
 
 MIT — see [LICENSE](./LICENSE).
