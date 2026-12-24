@@ -86,7 +86,6 @@ The `test-audit` skill's authoring gate is the full check.
 
 ## Preferences
 
-- Terse: no fluff, and no recap of what you just did.
 - Heatmaps and charts use the `plasma` palette (purple → magenta → orange → yellow), never
   red/green: the maintainer is colorblind. The web SVG, the Discord PNG and the stat card's
   mini-heatmap all share it.
