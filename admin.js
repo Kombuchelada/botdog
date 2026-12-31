@@ -12,6 +12,7 @@ import {
   setStoryHiddenStmt,
   getArchiveAttachmentByIdStmt,
   getArchiveAttachmentsForMessageStmt,
+  getArchiveState,
 } from "./database.js";
 import { reviseStory, triggerArchiveTick } from "./archive.js";
 import {
@@ -24,7 +25,14 @@ import {
 } from "./backup.js";
 import { isSpacesConfigured, deletePrefix } from "./do-spaces.js";
 import { runDigestNow, isDigestConfigured } from "./digest.js";
-import { refreshAllKnownProfiles } from "./profiles.js";
+import { refreshAllKnownProfiles, getDisplayName } from "./profiles.js";
+import {
+  awardTrophyRoles,
+  currentTrophyPlan,
+  isTrophiesConfigured,
+  STATE_TROPHIES_AWARDED_AT,
+} from "./trophies.js";
+import { isSeasonOver } from "./season.js";
 
 const COOKIE_NAME = "admin_session";
 const COOKIE_MAX_AGE_MS = 7 * 24 * 60 * 60 * 1000;
@@ -313,6 +321,38 @@ function queryEvents({ page, q, userId }) {
   return { rows, totalRows, totalPages };
 }
 
+// Who gets which trophy role, from the season's rows as they stand: before the
+// season ends it's a preview and the button stays off.
+function renderTrophiesCard() {
+  const over = isSeasonOver(new Date());
+  const configured = isTrophiesConfigured();
+  const awardedAt = getArchiveState(STATE_TROPHIES_AWARDED_AT);
+  const rows = currentTrophyPlan()
+    .map((role) => `<tr><td class="text-nowrap">${esc(role.name)}</td><td>${role.userIds.map((id) => esc(getDisplayName(id))).join(", ")}</td></tr>`)
+    .join("");
+  const status = !over
+    ? "The season isn't over, so this is the standings as they stand now. The button turns on at midnight Pacific on New Year's."
+    : awardedAt
+      ? `Last awarded ${esc(awardedAt)} UTC. Safe to run again: existing roles are reused and nobody gets a role twice.`
+      : "The season is over: these are the final standings.";
+  return `
+    <div class="card mt-4">
+      <div class="card-body">
+        <h6 class="card-subtitle text-muted mb-2">Trophy roles</h6>
+        <p class="text-muted small mb-2">
+          Creates these roles in the Discord server (permanent, no permissions) and gives each winner theirs. Champion, Podium and Top 10 get their own member-list sections; the rest are profile tags.
+          The bot needs <strong>Manage Roles</strong>, and its own role must sit above where the trophies should go (docs/runbook.md › Trophy roles).
+        </p>
+        <p class="text-muted small mb-3">${status}</p>
+        <div class="table-responsive"><table class="table table-sm mb-3"><tbody>${rows || '<tr><td class="text-muted">Nobody has placed yet.</td></tr>'}</tbody></table></div>
+        ${configured ? "" : '<div class="alert alert-warning small">Needs DISCORD_TOKEN and ARCHIVE_ANNOUNCE_CHANNEL_ID or ARCHIVE_CHANNEL_ID.</div>'}
+        <form method="post" action="/admin/trophies/award" onsubmit="return confirm('Create the 2026 trophy roles in the Discord server and give them to the winners listed? Roles stay until someone deletes them in Discord.');">
+          <button class="btn btn-outline-primary" type="submit" ${over && configured ? "" : "disabled"}>Award trophy roles</button>
+        </form>
+      </div>
+    </div>`;
+}
+
 function renderArchiveList(stories, opts = {}) {
   const flash = opts.flash ? `<div class="alert alert-success">${esc(opts.flash)}</div>` : "";
   const error = opts.error ? `<div class="alert alert-danger">${esc(opts.error)}</div>` : "";
@@ -388,6 +428,8 @@ function renderArchiveList(stories, opts = {}) {
         </form>
       </div>
     </div>
+
+    ${renderTrophiesCard()}
 
     <div class="card border-danger mt-4">
       <div class="card-body">
@@ -747,6 +789,19 @@ export function registerAdmin(app) {
       res.redirect("/admin/archive?flash=" + encodeURIComponent(`Digest posted for ${d.forDateKey} — ${d.totalYesterday} dogs by ${d.contributorCount} users.`));
     } catch (err) {
       console.error("manual digest failed:", err);
+      res.redirect("/admin/archive?error=" + encodeURIComponent(err.message));
+    }
+  });
+
+  router.post("/trophies/award", requireAuth, async (req, res) => {
+    try {
+      const { created, granted, notInServer } = await awardTrophyRoles(new Date());
+      const left = notInServer.length
+        ? ` Not in the server, so skipped: ${notInServer.map(getDisplayName).join(", ")}.`
+        : "";
+      res.redirect("/admin/archive?flash=" + encodeURIComponent(`Trophy roles: ${created.length} created, ${granted} given.${left}`));
+    } catch (err) {
+      console.error("trophy roles failed:", err);
       res.redirect("/admin/archive?error=" + encodeURIComponent(err.message));
     }
   });

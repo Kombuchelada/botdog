@@ -51,6 +51,12 @@ A unit of consumption: 76 glizzies, Joey Chestnut's 2021 Nathan's contest
 record (76 dogs in 10 minutes).
 _Avoid_: contest unit
 
+**Trophy Role**:
+A permanent Discord role for a 2026 place or award (👑 Glizzy Champion,
+🏅 Podium, 🔟 Top 10, or a year-end award such as 🔥 Iron Stomach), handed
+out from the final standings.
+_Avoid_: badge (Discord badges are Discord's own), flair
+
 ### GlizzyClicker
 
 **Golden Glizzy**:
