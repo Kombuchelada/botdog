@@ -58,13 +58,23 @@ globalThis.fetch = async (url, { method = "GET", body } = {}) => {
   if (method === "GET" && path === "users/@me") return json({ id: "bot" });
   if (method === "GET" && path === "guilds/g/roles") return json(guild.roles);
   if (method === "POST" && path === "guilds/g/roles") {
-    // Like Discord: a new role lands just above @everyone, pushing the rest up.
-    for (const r of guild.roles) if (r.position >= 1) r.position++;
+    // Like Discord: a new role lands at position 1 and nothing else moves.
     const role = { id: `r${guild.nextId++}`, name: data.name, position: 1, hoist: data.hoist, color: data.color };
     guild.roles.push(role);
     return json(role);
   }
   if (method === "PATCH" && path === "guilds/g/roles") {
+    // Like Discord: no role may be numbered at or above the bot's own, counting
+    // the bot's new number if the request renumbers it too.
+    const sent = new Map(data.map(({ id, position }) => [id, position]));
+    const botAt = sent.get("botrole") ?? guild.roles.find((r) => r.id === "botrole").position;
+    if ([...sent].some(([id, position]) => id !== "botrole" && position >= botAt)) {
+      return json({ message: "Missing Permissions", code: 50013 }, 400);
+    }
+    if (guild.refuseNextPlacement) {
+      guild.refuseNextPlacement = false;
+      return json({ message: "Missing Permissions", code: 50013 }, 400);
+    }
     for (const { id, position } of data) guild.roles.find((r) => r.id === id).position = position;
     return json(guild.roles);
   }
@@ -101,8 +111,13 @@ test("nothing reaches Discord before the season ends", async () => {
   assert.equal(guild.calls.length, 0);
 });
 
-test("the first run makes the roles in order beneath the bot and hands them out", async () => {
+test("the roles go in order beneath the bot, a refused placement is retried, and winners get them", async () => {
+  // Discord refusing the reorder leaves the roles made but unplaced; the next
+  // run has to place them even though it makes none.
+  guild.refuseNextPlacement = true;
+  await assert.rejects(awardTrophyRoles(AFTER_END), /Missing Permissions/);
   const result = await awardTrophyRoles(AFTER_END);
+  assert.deepEqual(result.created, []);
 
   assert.deepEqual(result.notInServer, ["u11"]);
   assert.deepEqual(holders("👑 Glizzy Champion 2026"), ["u01"]);
