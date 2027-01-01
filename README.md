@@ -195,6 +195,7 @@ The server is flat ES modules, one per concern; `app.js` is the entry point.
 | `season.js` | The season's end, 2027-01-01 00:00 Pacific: `SEASON_END`, `isSeasonOver()`, and `seasonNow()` (the real clock, pinned to the season's last instant once it's over). Imports nothing, so `database.js` can bind it into the season-scoped statements. |
 | `awards.js` | `computeAwards(events)`, pure: final standings (ties share a place), the year-end awards, group totals. Every award nets protests. The one source the finale's embed, the memorial and the Year in Review read. |
 | `finale.js` | What happens once at 12:01 AM Pacific on New Year's Day: results embed, the last partial week's stories, the Year in Review. `buildResults()` also feeds the memorial front page. |
+| `trophies.js` | Trophy roles: `computeAwards`' places and awards as Discord roles (Champion, Podium, Top 10 by rank, a tag per other award), created and handed out from `/admin/archive` once the season is over. Rerunnable (`docs/runbook.md` › Trophy roles). |
 | `hotdog-guard.js` | `findRecentDuplicate`: a `/hotdog` with the same amount within 2 minutes of the user's last log asks first (ephemeral "Log N more" / "No") instead of inserting. The confirm button carries the previous row's id, so it's single-use. |
 | `achievements.js` | One-off pop-ups appended to `/hotdog` replies when a user crosses a milestone (10/25/…/1000 lifetime, 5/10/15/20 in one sitting, 3/7/14/30/60/100/365-day streak). |
 

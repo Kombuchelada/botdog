@@ -149,3 +149,26 @@ the last partial week's stories, then the Year in Review. Each step records
 itself in `archive_state`, so a restart can't double-post. The Year in Review
 gets three attempts, then waits for a human. Preview it beforehand with
 `scripts/finale-preview.mjs` (see Running locally).
+
+### Trophy roles
+
+The 2026 results as Discord roles (`trophies.js`): 👑 Glizzy Champion 2026
+(1st, gold), 🏅 Podium 2026 (1st–3rd) and 🔟 Top 10 2026 (1st–10th), each with
+its own member-list section, plus a plain tag for every other award in the
+results embed. Ties share a role. They're handed out by hand, never by the
+finale: `/admin/archive` › **Trophy roles** lists who gets what (a preview
+until the season ends, when the button turns on).
+
+Before the first run, once, in Discord:
+
+1. **Server Settings › Roles:** give the bot's role **Manage Roles**.
+2. Drag the bot's role to where the trophies should sit, usually the top: the
+   new roles go directly beneath it, in order, and a role ranked higher than
+   the champion's would win the member-list section and the name colour.
+
+Then press **Award trophy roles**. The server is the announce channel's, so
+there's no variable to set. Running it again is safe: it reuses the roles it
+made (kept in `archive_state` as `trophy_role_ids`), remakes one deleted in
+Discord, and only places roles in the run that creates them, so a hand
+arrangement sticks. Winners who've left the server are skipped and named in
+the result. To retract a role, delete it in Discord.

@@ -24,6 +24,7 @@ one before changing what it covers.
 | [0018](0018-upgrade-prices-come-from-simulation.md) | Upgrade prices come from a simulation of real players, not a guess |
 | [0019](0019-the-oracle-prices-by-simulation.md) | The Oracle prices every purchase by simulating it |
 | [0020](0020-pixel-art-is-manifest-driven.md) | GlizzyClicker's pixel art is manifest-driven, with a fallback per surface |
+| [0021](0021-trophy-roles-are-awarded-by-hand.md) | Trophy roles are awarded by hand, after the finale, from the same results |
 
 0001–0003 recorded GlizzyBrawl's design and were deleted with it (`3b335a2`).
 Their numbers aren't reused.
