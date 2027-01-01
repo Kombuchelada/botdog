@@ -21,8 +21,9 @@
 // Re-running is safe. Role ids live in archive_state; a role that still exists is
 // reused as it stands (renamed or recoloured by hand is fine), and one deleted
 // in Discord is made again. Adding a role a member already holds is a no-op in
-// Discord. Roles are placed in order directly beneath the bot's own highest role,
-// only in the run that creates them, so a later hand arrangement sticks.
+// Discord. Roles are placed in order directly beneath the bot's own highest role
+// the first time and whenever one had to be made, so a later hand arrangement
+// sticks.
 
 import { getAllEventsStmt, getArchiveState, setArchiveState } from "./database.js";
 import { computeAwards } from "./awards.js";
@@ -30,6 +31,7 @@ import { isSeasonOver } from "./season.js";
 
 export const STATE_TROPHY_ROLE_IDS = "trophy_role_ids";
 export const STATE_TROPHIES_AWARDED_AT = "trophy_roles_awarded_at";
+const STATE_TROPHIES_PLACED_AT = "trophy_roles_placed_at";
 
 // Plasma's yellow end (the palette every chart here uses): the champion's name
 // stands out by brightness, not hue alone.
@@ -118,20 +120,29 @@ async function discord(endpoint, { method = "GET", body } = {}) {
   }
 }
 
+// Discord's role order, lowest first: by position, and among equal positions
+// (new roles all arrive at 1) the newer id ranks lower.
+function lowestFirst(a, b) {
+  if (a.position !== b.position) return a.position - b.position;
+  return BigInt(a.id) > BigInt(b.id) ? -1 : 1;
+}
+
 // Put the trophy roles, in plan order, directly beneath the bot's highest role.
-// Roles above the bot are out of its reach, so only the ones below are
-// renumbered.
+// A new role lands at position 1 without pushing the others up, so there's no
+// numeric room beneath the bot; Discord only accepts the move as a renumbering
+// of every role, the bot's own included, that leaves the bot where it was in
+// the order. Sending just the roles below it asks for numbers above the bot's
+// and is refused as Missing Permissions (it was, on 2027-01-01).
 async function placeRoles(guildId, orderedIds, guildRoles) {
   const me = await discord("users/@me");
   const member = await discord(`guilds/${guildId}/members/${me.id}`);
-  const position = new Map(guildRoles.map((r) => [r.id, r.position]));
-  const botTop = Math.max(0, ...member.roles.map((id) => position.get(id) ?? 0));
   const ours = new Set(orderedIds);
-  const below = guildRoles
-    .filter((r) => r.id !== guildId && !ours.has(r.id) && r.position < botTop)
-    .sort((a, b) => a.position - b.position)
+  const bottomUp = guildRoles
+    .filter((r) => r.id !== guildId && !ours.has(r.id))
+    .sort(lowestFirst)
     .map((r) => r.id);
-  const bottomUp = [...below, ...[...orderedIds].reverse()];
+  const botTop = Math.max(0, bottomUp.findLastIndex((id) => member.roles.includes(id)));
+  bottomUp.splice(botTop, 0, ...[...orderedIds].reverse());
   await discord(`guilds/${guildId}/roles`, {
     method: "PATCH",
     body: bottomUp.map((id, i) => ({ id, position: i + 1 })),
@@ -170,9 +181,12 @@ export async function awardTrophyRoles(now) {
     setArchiveState(STATE_TROPHY_ROLE_IDS, JSON.stringify(saved));
     created.push(role.name);
   }
-  if (created.length) {
+  // Placed once, and again whenever a role had to be made; a refused placement
+  // is retried by the next run rather than left at the bottom of the list.
+  if (created.length || !getArchiveState(STATE_TROPHIES_PLACED_AT)) {
     guildRoles = await discord(`guilds/${guildId}/roles`);
     await placeRoles(guildId, plan.map((role) => saved[role.key]), guildRoles);
+    setArchiveState(STATE_TROPHIES_PLACED_AT, now.toISOString());
   }
 
   let granted = 0;
